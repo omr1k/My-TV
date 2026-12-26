@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05070c">
+<title>قنواتي — My TV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  /* =========================
+     Design Tokens & Reset
+     ========================= */
+  :root {
+    --bg-base: #05070c;
+    --accent: #b3172f;
+    --accent-dark: #3d0712;
+    --glass-bg: rgba(255, 255, 255, 0.045);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --text-primary: #f8fafc;
+    --text-secondary: rgba(226, 232, 240, 0.72);
+    --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-family: "Noto Kufi Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* =========================
+     Dynamic Ambient Backgrounds
+     ========================= */
+  .bg {
+    position: fixed;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.65s var(--ease-cinematic);
+    background:
+      radial-gradient(ellipse 70% 60% at 18% 28%, var(--c), transparent 62%),
+      radial-gradient(ellipse 55% 50% at 85% 75%, var(--d), transparent 65%),
+      linear-gradient(155deg, var(--d) 0%, #05070c 68%);
+    z-index: 0;
+  }
+
+  .bg.on {
+    opacity: 0.92;
+  }
+
+  /* Subtle animated aurora veil for OLED depth */
+  .ambient-aurora {
+    position: fixed;
+    inset: -15%;
+    pointer-events: none;
+    z-index: 1;
+    background:
+      radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.06), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.03), transparent 45%);
+    animation: auroraDrift 16s ease-in-out infinite alternate;
+  }
+
+  .vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(circle at 50% 45%, transparent 38%, rgba(2, 4, 8, 0.72) 100%);
+  }
+
+  @keyframes auroraDrift {
+    0% { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+    100% { transform: translate3d(1.5%, 1.5%, 0) scale(1.04); }
+  }
+
+  /* =========================
+     Main Layout Container
+     ========================= */
+  .page {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100%;
+    padding: 3.8vh 4.8vw 4.2vh;
+    justify-content: space-between;
+  }
+
+  /* =========================
+     Top Navigation Bar
+     ========================= */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 1vw;
+  }
+
+  .brand-dot {
+    width: 0.75vw;
+    height: 0.75vw;
+    min-width: 10px;
+    min-height: 10px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.85);
+    animation: pulseDot 2.2s ease-in-out infinite;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.35rem, 2vw, 2.2rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: #fff;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  .brand-sub {
+    font-size: clamp(0.75rem, 0.9vw, 1rem);
+    color: rgba(255, 255, 255, 0.48);
+    font-weight: 400;
+    padding-right: 0.8vw;
+    border-right: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 1vw;
+    padding: 0.55vh 1.4vw;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  .status-label {
+    font-size: clamp(0.7rem, 0.85vw, 0.95rem);
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: 400;
+  }
+
+  #clock {
+    direction: ltr;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    font-size: clamp(1.1rem, 1.55vw, 1.75rem);
+    color: #fff;
+    letter-spacing: 0.04em;
+  }
+
+  /* =========================
+     Cinematic Hero Showcase
+     ========================= */
+  .hero {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 0;
+    gap: 3vw;
+    padding: 2vh 0;
+  }
+
+  .hero-content {
+    max-width: 60%;
+    transition: opacity 0.32s var(--ease-cinematic), transform 0.32s var(--ease-cinematic);
+  }
+
+  .hero-content.switching {
+    opacity: 0.15;
+    transform: translateY(10px);
+  }
+
+  .live-row {
+    display: flex;
+    align-items: center;
+    gap: 1vw;
+    margin-bottom: 1.6vh;
+  }
+
+  .live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55vw;
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    padding: 0.35vh 1.25vw;
+    font-size: clamp(0.75rem, 1vw, 1.05rem);
+    font-weight: 700;
+    box-shadow: 0 0 22px rgba(239, 68, 68, 0.45);
+  }
+
+  .live::before {
+    content: "";
+    width: 0.5vw;
+    height: 0.5vw;
+    min-width: 7px;
+    min-height: 7px;
+    border-radius: 50%;
+    background: #fff;
+    animation: liveBlink 1.5s infinite;
+  }
+
+  @keyframes liveBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+
+  .hint-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5vw;
+    padding: 0.35vh 1vw;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: clamp(0.7rem, 0.88vw, 0.95rem);
+    color: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(8px);
+  }
+
+  #title {
+    font-size: clamp(2.1rem, 4.9vw, 5.2rem);
+    font-weight: 900;
+    line-height: 1.22;
+    margin: 0 0 1.2vh 0;
+    color: #fff;
+    text-shadow: 0 6px 32px rgba(0, 0, 0, 0.55);
+  }
+
+  #desc {
+    font-size: clamp(0.95rem, 1.45vw, 1.55rem);
+    color: var(--text-secondary);
+    font-weight: 400;
+    line-height: 1.55;
+    max-width: 44ch;
+  }
+
+  .cta-hint {
+    margin-top: 2.2vh;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8vw;
+    padding: 0.75vh 1.5vw;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: clamp(0.78rem, 0.95vw, 1.05rem);
+    color: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(12px);
+  }
+
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.15vh 0.55vw;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.85em;
+    font-weight: 600;
+    color: #fff;
+    direction: ltr;
+  }
+
+  /* =========================
+     Animated Broadcast Radar SVG
+     ========================= */
+  .radar-wrap {
+    position: relative;
+    width: min(32vh, 22vw);
+    height: min(32vh, 22vw);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .radar-glow {
+    position: absolute;
+    inset: 12%;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    opacity: 0.35;
+    filter: blur(22px);
+    transition: background 0.6s ease;
+  }
+
+  .radar {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    overflow: visible;
+  }
+
+  .radar-ring {
+    stroke: rgba(255, 255, 255, 0.14);
+    stroke-width: 1;
+  }
+
+  .radar-arc {
+    stroke: var(--accent);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    opacity: 0.22;
+    transition: stroke 0.5s ease;
+    animation: radarPulse 2.6s ease-in-out infinite;
+  }
+
+  .radar-arc.a2 { animation-delay: 0.45s; }
+  .radar-arc.a3 { animation-delay: 0.9s; }
+
+  .radar-sweep {
+    transform-origin: 60px 60px;
+    animation: radarSpin 8s linear infinite;
+  }
+
+  @keyframes radarPulse {
+    0%, 100% { opacity: 0.18; }
+    45% { opacity: 0.95; }
+  }
+
+  @keyframes radarSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* =========================
+     Floating Channel Dock / Grid
+     ========================= */
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.5vw;
+    flex-shrink: 0;
+    padding-top: 1vh;
+  }
+
+  .channel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: clamp(140px, 28vh, 260px);
+    padding: 1.8vh 1.2vw;
+    border-radius: 1.6vw;
+    border: 1.5px solid rgba(255, 255, 255, 0.11);
+    color: #fff;
+    text-decoration: none;
+    outline: none;
+    overflow: hidden;
+    background:
+      linear-gradient(165deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.55) 100%),
+      linear-gradient(150deg, var(--c), var(--d));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    opacity: 0.78;
+    transition:
+      transform 0.28s var(--ease-cinematic),
+      opacity 0.28s var(--ease-cinematic),
+      border-color 0.28s var(--ease-cinematic),
+      box-shadow 0.28s var(--ease-cinematic);
+  }
+
+  /* Sheen sweep highlight */
+  .channel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.22) 50%, transparent 80%);
+    transform: translateX(130%);
+    transition: transform 0.65s var(--ease-cinematic);
+    pointer-events: none;
+  }
+
+  /* Glowing bottom indicator bar */
+  .channel::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 22%;
+    right: 22%;
+    height: 4px;
+    border-radius: 99px 99px 0 0;
+    background: #fff;
+    opacity: 0;
+    transform: scaleX(0.4);
+    box-shadow: 0 0 14px var(--c), 0 0 6px #fff;
+    transition: opacity 0.28s ease, transform 0.28s var(--ease-cinematic);
+  }
+
+  .channel:hover {
+    opacity: 0.94;
+  }
+
+  .channel:focus {
+    opacity: 1;
+    border-color: rgba(255, 255, 255, 0.92);
+    transform: translateY(-2.2vh) scale(1.055);
+    box-shadow:
+      0 22px 44px -10px var(--c),
+      0 0 0 1px rgba(255, 255, 255, 0.35) inset;
+    z-index: 5;
+  }
+
+  .channel:focus::before {
+    transform: translateX(-130%);
+  }
+
+  .channel:focus::after {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  /* Crisp elevated brand logo tile */
+  .logo {
+    width: 78%;
+    height: 54%;
+    border-radius: 1.05vw;
+    margin-bottom: 1.8vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    direction: ltr;
+    text-align: center;
+    white-space: pre-line;
+    background: #ffffff;
+    font-weight: 900;
+    font-size: clamp(1rem, 2vw, 2.2rem);
+    line-height: 1.22;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+    transition: transform 0.28s var(--ease-cinematic);
+  }
+
+  .channel:focus .logo {
+    transform: scale(1.04);
+  }
+
+  /* Authentic typography for each channel */
+  .logo.sharqiya { color: #b31e35; }
+  .logo.news { color: #1e568f; font-size: clamp(0.85rem, 1.45vw, 1.65rem); letter-spacing: 0.03em; }
+  .logo.dw { color: #05274a; font-size: clamp(1.3rem, 2.8vw, 3.2rem); letter-spacing: -0.04em; }
+  .logo.iraq { color: #0f7651; }
+  .logo.arabiya { color: #b21d2b; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1rem, 1.85vw, 2rem); }
+
+  .name {
+    font-size: clamp(0.85rem, 1.25vw, 1.4rem);
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* =========================
+     Portrait / Mobile Responsive
+     ========================= */
+  @media (orientation: portrait), (max-width: 768px) {
+    .page {
+      height: auto;
+      min-height: 100vh;
+      padding: 20px 18px 28px;
+      gap: 24px;
+    }
+
+    .brand-sub { display: none; }
+    .status-label { display: none; }
+    .status-pill { padding: 6px 14px; }
+
+    .hero {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 12px 0 6px;
+      gap: 16px;
+    }
+
+    .hero-content { max-width: 100%; }
+    .radar-wrap { display: none; }
+    .cta-hint { display: none; }
+
+    .live-row { gap: 10px; margin-bottom: 12px; }
+    .live { padding: 4px 14px; font-size: 0.85rem; }
+    .hint-badge { font-size: 0.78rem; padding: 4px 10px; }
+
+    #title { font-size: clamp(2rem, 9vw, 3.2rem); margin-bottom: 8px; }
+    #desc { font-size: 1rem; }
+
+    #grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .channel {
+      height: 168px;
+      border-radius: 18px;
+      padding: 14px 12px;
+    }
+
+    .channel:focus {
+      transform: translateY(-6px) scale(1.03);
+    }
+
+    .logo {
+      width: 86%;
+      height: 56%;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 1.35rem;
+    }
+
+    .logo.news { font-size: 1.05rem; }
+    .logo.dw { font-size: 2rem; }
+    .logo.arabiya { font-size: 1.3rem; }
+
+    .name { font-size: 0.95rem; }
+  }
+
+  /* Reduced Motion Accessibility */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="ambient-aurora" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="page">
+    <!-- Top Navigation Bar -->
+    <header>
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>قنواتي</h1>
+        <span class="brand-sub">البث التلفزيوني المباشر</span>
+      </div>
+      <div class="status-pill" aria-label="الوقت الحالي">
+        <span class="status-label">مباشر</span>
+        <div id="clock">--:--</div>
+      </div>
+    </header>
+
+    <!-- Cinematic Hero Showcase -->
+    <section class="hero" aria-live="polite">
+      <div class="hero-content" id="heroContent">
+        <div class="live-row">
+          <span class="live">بث مباشر</span>
+          <span class="hint-badge">HD • البث الرسمي</span>
+        </div>
+        <div id="title"></div>
+        <div id="desc"></div>
+        <div class="cta-hint">
+          <span>اضغط</span>
+          <span class="kbd">Enter</span>
+          <span>أو انقر لمشاهدة القناة — تنقل بالأسهم</span>
+          <span class="kbd">← ↑ ↓ →</span>
+        </div>
+      </div>
+
+      <!-- Modern Broadcast Radar / Signal Visualizer -->
+      <div class="radar-wrap" aria-hidden="true">
+        <div class="radar-glow"></div>
+        <svg class="radar" viewBox="0 0 120 120">
+          <circle class="radar-ring" cx="60" cy="60" r="54"></circle>
+          <circle class="radar-ring" cx="60" cy="60" r="38"></circle>
+          <circle class="radar-ring" cx="60" cy="60" r="22"></circle>
+          <g class="radar-sweep">
+            <line x1="60" y1="60" x2="60" y2="8" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"></line>
+          </g>
+          <circle cx="60" cy="60" r="6" fill="#fff"></circle>
+          <path class="radar-arc" d="M44 44a22 22 0 000 32M76 44a22 22 0 010 32"></path>
+          <path class="radar-arc a2" d="M32 32a40 40 0 000 56M88 32a40 40 0 010 56"></path>
+          <path class="radar-arc a3" d="M20 20a56 56 0 000 80M100 20a56 56 0 010 80"></path>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Floating Channel Dock / Grid -->
+    <main id="grid" aria-label="قنوات البث"></main>
+
+    <noscript>يجب تفعيل JavaScript لعرض القنوات.</noscript>
+  </div>
+
+<script>
+// لإضافة قناة: انسخ سطراً وعدّله. mark نص الشعار، style شكله.
+var CHANNELS = [
+  { name: "الشرقية مباشر", mark: "الشرقية", style: "sharqiya", color: "#b3172f", dark: "#3d0712", desc: "قناة الشرقية، البث الرسمي",
+    url: "https://www.alsharqiya.com/ar/sharqiya-live/08c6f77d-4975-4281-822b-65eef2cbf70e" },
+  { name: "الشرقية نيوز", mark: "SHARQIYA\nNEWS", style: "news", color: "#1667b7", dark: "#08213f", desc: "أخبار الشرقية على مدار الساعة",
+    url: "https://www.alsharqiya.com/ar/sharqiya-news-live/39846ee7-9408-4c75-88af-98c9eb8c3335" },
+  { name: "العراقية الإخبارية", mark: "العراقية", style: "iraq", color: "#12825a", dark: "#052a1e", desc: "شبكة الإعلام العراقي",
+    url: "https://imn.iq/ar/channels/iraqi-news" },
+  { name: "العربية", mark: "Al\nArabiya", style: "arabiya", color: "#b86e0c", dark: "#3b2103", desc: "في صفحة البث اختر قناة العربية",
+    url: "https://www.alhadath.net/live-stream" },
+  { name: "DW عربية", mark: "DW", style: "dw", color: "#0e8fb8", dark: "#04283a", desc: "دويتشه فيله، البث المباشر بالعربية",
+    url: "https://www.dw.com/de/live-tv/channel-arabic" }
+];
+
+var grid = document.getElementById("grid");
+var heroContent = document.getElementById("heroContent");
+var titleEl = document.getElementById("title");
+var descEl = document.getElementById("desc");
+var activeIndex = -1;
+var swapTimer = null;
+
+var cards = CHANNELS.map(function (channel, index) {
+  var card = document.createElement("a");
+  card.className = "channel";
+  card.href = channel.url;
+  card.target = "_blank";
+  card.rel = "noopener noreferrer";
+  card.style.setProperty("--c", channel.color);
+  card.style.setProperty("--d", channel.dark);
+
+  var background = document.createElement("div");
+  background.className = "bg";
+  background.style.setProperty("--c", channel.color);
+  background.style.setProperty("--d", channel.dark);
+  document.body.insertBefore(background, document.body.firstChild);
+
+  card.addEventListener("focus", function () {
+    var all = document.querySelectorAll(".bg");
+    for (var i = 0; i < all.length; i++) all[i].classList.remove("on");
+    background.classList.add("on");
+
+    document.documentElement.style.setProperty("--accent", channel.color);
+    document.documentElement.style.setProperty("--accent-dark", channel.dark);
+
+    if (activeIndex === -1) {
+      titleEl.textContent = channel.name;
+      descEl.textContent = channel.desc;
+      activeIndex = index;
+      return;
+    }
+
+    if (activeIndex === index) return;
+    activeIndex = index;
+
+    clearTimeout(swapTimer);
+    heroContent.classList.add("switching");
+    swapTimer = setTimeout(function () {
+      titleEl.textContent = channel.name;
+      descEl.textContent = channel.desc;
+      heroContent.classList.remove("switching");
+    }, 110);
+  });
+
+  card.addEventListener("mouseenter", function () {
+    card.focus();
+  });
+
+  var logo = document.createElement("span");
+  logo.className = "logo " + channel.style;
+  logo.setAttribute("aria-hidden", "true");
+  logo.textContent = channel.mark;
+
+  var name = document.createElement("span");
+  name.className = "name";
+  name.textContent = channel.name;
+
+  card.appendChild(logo);
+  card.appendChild(name);
+  grid.appendChild(card);
+  return card;
+});
+
+// التنقل بالأسهم: ينتقل إلى أقرب بطاقة في اتجاه السهم.
+var DIRECTIONS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
+function center(element) {
+  var box = element.getBoundingClientRect();
+  return [box.left + box.width / 2, box.top + box.height / 2];
+}
+
+document.addEventListener("keydown", function (event) {
+  var direction = DIRECTIONS[event.key];
+  if (!direction) return;
+  event.preventDefault();
+
+  if (cards.indexOf(document.activeElement) === -1) {
+    cards[0].focus();
+    return;
+  }
+
+  var from = center(document.activeElement);
+  var best = null;
+  var bestScore = Infinity;
+  cards.forEach(function (card) {
+    var to = center(card);
+    var dx = to[0] - from[0];
+    var dy = to[1] - from[1];
+    var forward = dx * direction[0] + dy * direction[1];
+    var sideways = Math.abs(dx * direction[1]) + Math.abs(dy * direction[0]);
+    if (forward > 10 && forward + sideways * 3 < bestScore) {
+      best = card;
+      bestScore = forward + sideways * 3;
+    }
+  });
+  if (best) best.focus();
+});
+
+if (cards.length) cards[0].focus();
+
+function showTime() {
+  var now = new Date();
+  document.getElementById("clock").textContent =
+    ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
+}
+showTime();
+setInterval(showTime, 10000);
+</script>
+</body>
+</html>
