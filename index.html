@@ -445,34 +445,38 @@
 
   /* Crisp elevated brand logo tile */
   .logo {
-    width: 78%;
-    height: 54%;
+    width: 82%;
+    height: 58%;
     border-radius: 1.05vw;
-    margin-bottom: 1.8vh;
+    margin-bottom: 1.6vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    direction: ltr;
-    text-align: center;
-    white-space: pre-line;
     background: #ffffff;
-    font-weight: 900;
-    font-size: clamp(1rem, 2vw, 2.2rem);
-    line-height: 1.22;
+    overflow: hidden;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
     transition: transform 0.28s var(--ease-cinematic);
   }
 
+  .logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .logo.sharqiya { padding: 4px 10px; }
+  .logo.news { background: #071936; }
+  .logo.news img { object-fit: cover; }
+  .logo.iraq { padding: 6px; }
+  .logo.arabiya { background: #660066; }
+  .logo.arabiya img { object-fit: cover; }
+  .logo.dw { padding: 0; }
+  .logo.dw img { object-fit: contain; }
+
   .channel:focus .logo {
     transform: scale(1.04);
   }
-
-  /* Authentic typography for each channel */
-  .logo.sharqiya { color: #b31e35; }
-  .logo.news { color: #1e568f; font-size: clamp(0.85rem, 1.45vw, 1.65rem); letter-spacing: 0.03em; }
-  .logo.dw { color: #05274a; font-size: clamp(1.3rem, 2.8vw, 3.2rem); letter-spacing: -0.04em; }
-  .logo.iraq { color: #0f7651; }
-  .logo.arabiya { color: #b21d2b; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1rem, 1.85vw, 2rem); }
 
   .name {
     font-size: clamp(0.85rem, 1.25vw, 1.4rem);
@@ -535,16 +539,11 @@
     }
 
     .logo {
-      width: 86%;
-      height: 56%;
+      width: 88%;
+      height: 58%;
       border-radius: 12px;
       margin-bottom: 12px;
-      font-size: 1.35rem;
     }
-
-    .logo.news { font-size: 1.05rem; }
-    .logo.dw { font-size: 2rem; }
-    .logo.arabiya { font-size: 1.3rem; }
 
     .name { font-size: 0.95rem; }
   }
@@ -581,16 +580,9 @@
       <div class="hero-content" id="heroContent">
         <div class="live-row">
           <span class="live">بث مباشر</span>
-          <span class="hint-badge">HD • البث الرسمي</span>
         </div>
         <div id="title"></div>
         <div id="desc"></div>
-        <div class="cta-hint">
-          <span>اضغط</span>
-          <span class="kbd">Enter</span>
-          <span>أو انقر لمشاهدة القناة — تنقل بالأسهم</span>
-          <span class="kbd">← ↑ ↓ →</span>
-        </div>
       </div>
 
       <!-- Modern Broadcast Radar / Signal Visualizer -->
@@ -618,17 +610,17 @@
   </div>
 
 <script>
-// لإضافة قناة: انسخ سطراً وعدّله. mark نص الشعار، style شكله.
+// لإضافة قناة: انسخ سطراً وعدّله. logo اسم ملف الصورة، style تنسيقها.
 var CHANNELS = [
-  { name: "الشرقية مباشر", mark: "الشرقية", style: "sharqiya", color: "#b3172f", dark: "#3d0712", desc: "قناة الشرقية، البث الرسمي",
+  { name: "الشرقية مباشر", logo: "alsharqiya.jpeg", style: "sharqiya", color: "#b3172f", dark: "#3d0712", desc: "قناة الشرقية، البث الرسمي",
     url: "https://www.alsharqiya.com/ar/sharqiya-live/08c6f77d-4975-4281-822b-65eef2cbf70e" },
-  { name: "الشرقية نيوز", mark: "SHARQIYA\nNEWS", style: "news", color: "#1667b7", dark: "#08213f", desc: "أخبار الشرقية على مدار الساعة",
+  { name: "الشرقية نيوز", logo: "alsharqiya News.png", style: "news", color: "#b3172f", dark: "#3d0712", desc: "أخبار الشرقية على مدار الساعة",
     url: "https://www.alsharqiya.com/ar/sharqiya-news-live/39846ee7-9408-4c75-88af-98c9eb8c3335" },
-  { name: "العراقية الإخبارية", mark: "العراقية", style: "iraq", color: "#12825a", dark: "#052a1e", desc: "شبكة الإعلام العراقي",
+  { name: "العراقية الإخبارية", logo: "AL IRAIQI TV.jpeg", style: "iraq", color: "#1667b7", dark: "#08213f", desc: "شبكة الإعلام العراقي",
     url: "https://imn.iq/ar/channels/iraqi-news" },
-  { name: "العربية", mark: "Al\nArabiya", style: "arabiya", color: "#b86e0c", dark: "#3b2103", desc: "في صفحة البث اختر قناة العربية",
+  { name: "العربية", logo: "Al_Arabiya_Logo.png", style: "arabiya", color: "#660066", dark: "#290029", desc: "قناة العربية، البث المباشر",
     url: "https://www.alhadath.net/live-stream" },
-  { name: "DW عربية", mark: "DW", style: "dw", color: "#0e8fb8", dark: "#04283a", desc: "دويتشه فيله، البث المباشر بالعربية",
+  { name: "DW عربية", logo: "DW ARABIC.png", style: "dw", color: "#0e8fb8", dark: "#04283a", desc: "دويتشه فيله، البث المباشر بالعربية",
     url: "https://www.dw.com/de/live-tv/channel-arabic" }
 ];
 
@@ -685,16 +677,20 @@ var cards = CHANNELS.map(function (channel, index) {
     card.focus();
   });
 
-  var logo = document.createElement("span");
-  logo.className = "logo " + channel.style;
-  logo.setAttribute("aria-hidden", "true");
-  logo.textContent = channel.mark;
+  var logoWrap = document.createElement("span");
+  logoWrap.className = "logo " + channel.style;
+
+  var img = document.createElement("img");
+  img.src = encodeURI(channel.logo);
+  img.alt = channel.name;
+  img.loading = "eager";
+  logoWrap.appendChild(img);
 
   var name = document.createElement("span");
   name.className = "name";
   name.textContent = channel.name;
 
-  card.appendChild(logo);
+  card.appendChild(logoWrap);
   card.appendChild(name);
   grid.appendChild(card);
   return card;
