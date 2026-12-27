@@ -612,17 +612,18 @@
 <script>
 // لإضافة قناة: انسخ سطراً وعدّله. logo اسم ملف الصورة، style تنسيقها.
 var CHANNELS = [
-  { name: "الشرقية مباشر", logo: "alsharqiya.jpeg", style: "sharqiya", color: "#b3172f", dark: "#3d0712", desc: "قناة الشرقية، البث الرسمي",
-    url: "https://www.alsharqiya.com/ar/sharqiya-live/08c6f77d-4975-4281-822b-65eef2cbf70e" },
-  { name: "الشرقية نيوز", logo: "alsharqiya News.png", style: "news", color: "#b3172f", dark: "#3d0712", desc: "أخبار الشرقية على مدار الساعة",
-    url: "https://www.alsharqiya.com/ar/sharqiya-news-live/39846ee7-9408-4c75-88af-98c9eb8c3335" },
-  { name: "العراقية الإخبارية", logo: "AL IRAIQI TV.jpeg", style: "iraq", color: "#1667b7", dark: "#08213f", desc: "شبكة الإعلام العراقي",
-    url: "https://imn.iq/ar/channels/iraqi-news" },
-  { name: "العربية", logo: "Al_Arabiya_Logo.png", style: "arabiya", color: "#660066", dark: "#290029", desc: "قناة العربية، البث المباشر",
-    url: "https://www.alhadath.net/live-stream" },
-  { name: "DW عربية", logo: "DW ARABIC.png", style: "dw", color: "#0e8fb8", dark: "#04283a", desc: "دويتشه فيله، البث المباشر بالعربية",
-    url: "https://www.dw.com/de/live-tv/channel-arabic" }
+  { name: "الشرقية مباشر", logo: "alsharqiya.jpeg", style: "sharqiya", color: "#c81e32", dark: "#3b060d", desc: "قناة الشرقية، البث الرسمي",
+    url: "https://indexforce.com/tvhighres/mystream/playlist.m3u8" },
+  { name: "الشرقية نيوز", logo: "alsharqiya News.png", style: "news", color: "#d94e1f", dark: "#3d1305", desc: "أخبار الشرقية على مدار الساعة",
+    url: "https://indexforce.com/newshighres/mystream/playlist.m3u8" },
+  { name: "العراقية الإخبارية", logo: "AL IRAIQI TV.jpeg", style: "iraq", color: "#1d5fa7", dark: "#081e38", desc: "شبكة الإعلام العراقي",
+    url: "https://imn-live.esite-lab.com/hls/iraqia-news.m3u8?sid=rdmcy5e6mok2j3ab" },
+  { name: "العربية", logo: "Al_Arabiya_Logo.png", style: "arabiya", color: "#6a1b78", dark: "#26072b", desc: "قناة العربية، البث المباشر",
+    url: "https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8" },
+  { name: "العربية الحدث", logo: "Al_Arabiya_Alhadath.png", style: "arabiya", color: "#8b1538", dark: "#2b0511", desc: "قناة العربية الحدث، البث المباشر",
+    url: "https://live.alarabiya.net/alarabiapublish/alhadath.smil/playlist.m3u8" }
 ];
+
 
 var grid = document.getElementById("grid");
 var heroContent = document.getElementById("heroContent");
